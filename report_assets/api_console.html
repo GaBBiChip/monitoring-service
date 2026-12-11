@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Проверка REST API</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 34px 44px 44px; background: #0f172a; color: #e2e8f0;
+         font-family: "Cascadia Mono", Consolas, monospace; }
+  h1 { font-size: 24px; margin: 0 0 6px; color: #f8fafc; font-family: "Segoe UI", sans-serif; }
+  .sub { color: #94a3b8; font-size: 13px; margin-bottom: 26px; font-family: "Segoe UI", sans-serif; }
+  .card { background: #111c33; border: 1px solid #24324d; border-radius: 9px;
+          margin-bottom: 18px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  .bar { display: flex; align-items: center; gap: 12px; padding: 11px 16px;
+         background: #17233d; border-bottom: 1px solid #24324d; }
+  .method { font-weight: 700; font-size: 12px; padding: 3px 9px; border-radius: 4px; }
+  .get { background: #14532d; color: #86efac; }
+  .post { background: #713f12; color: #fde68a; }
+  .url { color: #cbd5e1; font-size: 12.5px; flex: 1; }
+  .code { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 4px; }
+  .ok { background: #14532d; color: #86efac; }
+  .created { background: #1e3a8a; color: #bfdbfe; }
+  .unauth { background: #7f1d1d; color: #fecaca; }
+  pre { margin: 0; padding: 15px 18px; font-size: 12.5px; line-height: 1.55;
+        color: #dbeafe; white-space: pre-wrap; word-break: break-word; }
+  .key { color: #7dd3fc; }
+  .str { color: #bef264; }
+  .num { color: #fca5a5; }
+</style>
+</head>
+<body>
+<h1>Проверка REST API сервиса мониторинга</h1>
+<div class="sub">Spring Boot 3.5 · Basic Auth · MySQL 8.0 · http://localhost:8080</div>
+
+<div class="card">
+  <div class="bar"><span class="method get">GET</span><span class="url">/actuator/health</span><span class="code ok" id="c1">200 OK</span></div>
+  <pre id="r1">Загрузка…</pre>
+</div>
+
+<div class="card">
+  <div class="bar"><span class="method get">GET</span><span class="url">/api/stats/uptime?from=2026-12-08T00:00:00&amp;to=2026-12-11T00:00:00&amp;appId=1</span><span class="code ok" id="c2">200 OK</span></div>
+  <pre id="r2">Загрузка…</pre>
+</div>
+
+<div class="card">
+  <div class="bar"><span class="method get">GET</span><span class="url">/api/stats/downtimes?from=2026-12-08T00:00:00&amp;to=2026-12-11T00:00:00&amp;appId=1</span><span class="code ok" id="c3">200 OK</span></div>
+  <pre id="r3">Загрузка…</pre>
+</div>
+
+<div class="card">
+  <div class="bar"><span class="method post">POST</span><span class="url">/api/admin/apps  (admin:admin123)</span><span class="code created" id="c4">201 Created</span></div>
+  <pre id="r4">Загрузка…</pre>
+</div>
+
+<div class="card">
+  <div class="bar"><span class="method get">GET</span><span class="url">/api/stats/uptime?from=2026-12-08T00:00:00&amp;to=2026-12-11T00:00:00  (без авторизации)</span><span class="code unauth" id="c5">401 Unauthorized</span></div>
+  <pre id="r5">Загрузка…</pre>
+</div>
+
+<script>
+const auth = (u, p) => "Basic " + btoa(u + ":" + p);
+
+function colorize(text) {
+  return text
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"([^"]+)":/g, '<span class="key">"$1"</span>:')
+    .replace(/: "([^"]*)"/g, ': <span class="str">"$1"</span>')
+    .replace(/: (true|false|null|-?\d+(?:\.\d+)?)/g, ': <span class="num">$1</span>');
+}
+
+async function show(id, codeId, url, options) {
+  const pre = document.getElementById(id);
+  const badge = document.getElementById(codeId);
+  try {
+    const res = await fetch(url, options);
+    badge.textContent = res.status + " " + (res.statusText || "");
+    const text = await res.text();
+    let out = text;
+    try { out = JSON.stringify(JSON.parse(text), null, 2); } catch (e) {}
+    pre.innerHTML = colorize(out);
+  } catch (e) {
+    pre.textContent = "Ошибка запроса: " + e;
+    badge.textContent = "NETWORK ERROR";
+  }
+}
+
+const BASE = "";
+
+(async () => {
+  await show("r1", "c1", BASE + "/actuator/health", {});
+  await show("r2", "c2", BASE + "/api/stats/uptime?from=2026-12-08T00:00:00&to=2026-12-11T00:00:00&appId=1",
+             { headers: { "Authorization": auth("api", "api123") } });
+  await show("r3", "c3", BASE + "/api/stats/downtimes?from=2026-12-08T00:00:00&to=2026-12-11T00:00:00&appId=1",
+             { headers: { "Authorization": auth("api", "api123") } });
+  await show("r4", "c4", BASE + "/api/admin/apps",
+             { method: "POST",
+               headers: { "Authorization": auth("admin", "admin123"), "Content-Type": "application/json" },
+               body: JSON.stringify({ name: "Demo Service", url: "https://example.com/actuator/health", checkIntervalSec: 120 }) });
+  await show("r5", "c5", BASE + "/api/stats/uptime?from=2026-12-08T00:00:00&to=2026-12-11T00:00:00", {});
+  window.__done = true;
+})();
+</script>
+</body>
+</html>

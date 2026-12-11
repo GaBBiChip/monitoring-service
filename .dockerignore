@@ -1,0 +1,11 @@
+target/
+.git/
+.github/
+.vscode/
+.idea/
+*.iml
+*.class
+*.log
+*.drawio
+критерии/
+README.md

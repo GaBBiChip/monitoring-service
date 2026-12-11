@@ -1,0 +1,394 @@
+/* ===== Базовые стили ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg-primary: #15151e;
+    --bg-secondary: #1f1f2e;
+    --bg-card: #2a2a3e;
+    --accent-red: #e10600;
+    --accent-red-dark: #b30500;
+    --text-primary: #ffffff;
+    --text-secondary: #a0a0b0;
+    --gold: #ffd700;
+    --silver: #c0c0c0;
+    --bronze: #cd7f32;
+    --border-color: #3a3a4e;
+    --success: #00d084;
+    --error: #ff4757;
+}
+
+body {
+    font-family: 'Titillium Web', 'Segoe UI', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* ===== Шапка ===== */
+.header {
+    background: linear-gradient(135deg, var(--accent-red) 0%, var(--accent-red-dark) 100%);
+    padding: 40px 20px;
+    text-align: center;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 40px rgba(225, 6, 0, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 10px,
+        rgba(255,255,255,0.03) 10px,
+        rgba(255,255,255,0.03) 20px
+    );
+    animation: slide 20s linear infinite;
+}
+
+@keyframes slide {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(50px, 50px); }
+}
+
+.header h1 {
+    font-size: 3em;
+    font-weight: 900;
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 1;
+    text-transform: uppercase;
+}
+
+.header h1 span {
+    color: var(--gold);
+}
+
+.header p {
+    margin-top: 10px;
+    font-size: 1.1em;
+    opacity: 0.9;
+    position: relative;
+    z-index: 1;
+}
+
+/* ===== Секции ===== */
+.section {
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    padding: 30px;
+    margin-bottom: 30px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+.section-title {
+    font-size: 1.8em;
+    font-weight: 700;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 3px solid var(--accent-red);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.section-title .icon {
+    font-size: 1.2em;
+}
+
+/* ===== Калькулятор ===== */
+.calculator {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.calculator input {
+    flex: 1;
+    min-width: 250px;
+    padding: 15px 20px;
+    background: var(--bg-card);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 16px;
+    transition: all 0.3s;
+}
+
+.calculator input:focus {
+    outline: none;
+    border-color: var(--accent-red);
+    box-shadow: 0 0 0 3px rgba(225, 6, 0, 0.2);
+}
+
+.calculator button {
+    padding: 15px 40px;
+    background: var(--accent-red);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s;
+}
+
+.calculator button:hover {
+    background: var(--accent-red-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(225, 6, 0, 0.4);
+}
+
+.result-box {
+    background: var(--bg-card);
+    border-radius: 10px;
+    padding: 25px;
+    border-left: 5px solid var(--accent-red);
+}
+
+.result-box .driver-name {
+    font-size: 1.5em;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.result-box .probability {
+    font-size: 3em;
+    font-weight: 900;
+    color: var(--gold);
+    margin: 15px 0;
+}
+
+.result-box .status {
+    font-size: 1.1em;
+    color: var(--text-secondary);
+    padding-top: 15px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* ===== Таблица Standings ===== */
+.standings-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+}
+
+.standings-table thead th {
+    background: var(--bg-card);
+    padding: 15px 20px;
+    text-align: left;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.9em;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    border: none;
+}
+
+.standings-table thead th:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.standings-table thead th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.standings-table tbody tr {
+    background: var(--bg-card);
+    transition: all 0.3s;
+}
+
+.standings-table tbody tr:hover {
+    background: #353550;
+    transform: translateX(5px);
+}
+
+.standings-table tbody td {
+    padding: 18px 20px;
+    border: none;
+}
+
+.standings-table tbody td:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.standings-table tbody td:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.position-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-weight: 900;
+    font-size: 1.1em;
+    background: var(--bg-secondary);
+}
+
+.position-1 { background: var(--gold); color: #000; }
+.position-2 { background: var(--silver); color: #000; }
+.position-3 { background: var(--bronze); color: #fff; }
+
+.driver-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.driver-name-cell {
+    font-weight: 700;
+    font-size: 1.05em;
+}
+
+.team-tag {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 600;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.points-cell {
+    font-weight: 900;
+    font-size: 1.2em;
+    color: var(--gold);
+}
+
+/* ===== Результаты гонки ===== */
+.race-header {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.race-info-card {
+    background: var(--bg-card);
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid var(--accent-red);
+}
+
+.race-info-card strong {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.race-info-card span {
+    font-size: 1.3em;
+    font-weight: 700;
+}
+
+.podium {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.podium-card {
+    background: var(--bg-card);
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    position: relative;
+    border-top: 5px solid;
+}
+
+.podium-card.first { border-color: var(--gold); }
+.podium-card.second { border-color: var(--silver); }
+.podium-card.third { border-color: var(--bronze); }
+
+.podium-position {
+    font-size: 3em;
+    font-weight: 900;
+    margin-bottom: 10px;
+}
+
+.podium-card.first .podium-position { color: var(--gold); }
+.podium-card.second .podium-position { color: var(--silver); }
+.podium-card.third .podium-position { color: var(--bronze); }
+
+.podium-driver {
+    font-size: 1.3em;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.podium-team {
+    color: var(--text-secondary);
+    font-size: 0.95em;
+}
+
+/* ===== Адаптив ===== */
+@media (max-width: 768px) {
+    .header h1 { font-size: 2em; }
+    .section { padding: 20px; }
+    .section-title { font-size: 1.4em; }
+    .podium { grid-template-columns: 1fr; }
+    .standings-table { font-size: 0.9em; }
+    .standings-table thead th,
+    .standings-table tbody td { padding: 12px 10px; }
+}
+
+/* ===== Утилиты ===== */
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-secondary);
+    font-size: 1.1em;
+}
+
+.loading::after {
+    content: '...';
+    animation: dots 1.5s steps(4, end) infinite;
+}
+
+@keyframes dots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+}
+
+.error {
+    background: rgba(255, 71, 87, 0.1);
+    border: 1px solid var(--error);
+    color: var(--error);
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-top: 15px;
+}

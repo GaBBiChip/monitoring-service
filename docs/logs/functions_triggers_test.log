@@ -1,0 +1,60 @@
+=== 7.1. Функция calc_uptime: доступность за 15-19.12.2026 ===
+ id |      name      | uptime_percent 
+----+----------------+----------------
+  1 | OpenF1 API     |          97.40
+  2 | OpenF1 Drivers |          97.92
+
+=== calc_uptime: доступность всех приложений (p_app_id IS NULL) ===
+ uptime_all_percent 
+--------------------
+              95.31
+
+=== calc_uptime: обработка ошибок (некорректный интервал и неизвестное приложение) ===
+DO
+DO
+=== 7.1. Процедура sp_log_backup: успешное выполнение и ошибка статуса ===
+CALL
+ backup_type |        file_name        | file_size_bytes | duration_ms | status  |         message          | created_by 
+-------------+-------------------------+-----------------+-------------+---------+--------------------------+------------
+ FULL        | test_full_20261218.dump |         1048576 |        1250 | SUCCESS | Тестовый вызов процедуры | f1_owner
+
+=== 7.1. Процедура sp_log_backup: вызов с недопустимым статусом ===
+CALL
+ backup_type |        file_name        | status  |                   message                    | created_by 
+-------------+-------------------------+---------+----------------------------------------------+------------
+ FULL        | test_bad_status.dump    | FAILED  | Недопустимый статус резервной копии: UNKNOWN | f1_owner
+ FULL        | test_full_20261218.dump | SUCCESS | Тестовый вызов процедуры                     | f1_owner
+
+DELETE 2
+=== 7.2. Триггеры: аудит, синхронизация статуса, расчёт длительности ===
+BEGIN
+INSERT 0 1
+ table_name | operation | record_id | changed_by |     new_name     
+------------+-----------+-----------+------------+------------------
+ apps       | INSERT    |         6 | f1_owner   | Trigger Test App
+
+INSERT 0 1
+ id | last_status |   last_checked_at   
+----+-------------+---------------------
+  6 | DOWN        | 2026-12-18 12:00:00
+
+ id | duration_sec 
+----+--------------
+  8 |         1200
+
+INSERT 0 1
+=== 7.2. Триггер запрета удаления последнего активного администратора ===
+SAVEPOINT
+ROLLBACK
+         result         | admin_count 
+------------------------+-------------
+ администратор сохранён |           1
+
+ROLLBACK
+
+--- stderr ---
+psql:C:/pon/db/scripts/05_functions_triggers_test.sql:24: NOTICE:  Ожидаемая ошибка: SQLSTATE=22007, Некорректный интервал: p_from (2026-12-19 00:00:00) должен быть раньше p_to (2026-12-15 00:00:00)
+psql:C:/pon/db/scripts/05_functions_triggers_test.sql:32: NOTICE:  Ожидаемая ошибка: SQLSTATE=P0002, Приложение с id=999 не найдено
+psql:C:/pon/db/scripts/05_functions_triggers_test.sql:43: WARNING:  Ошибка журналирования резервной копии: Недопустимый статус резервной копии: UNKNOWN
+psql:C:/pon/db/scripts/05_functions_triggers_test.sql:79: ERROR:  Нельзя удалить последнего активного администратора
+КОНТЕКСТ:  PL/pgSQL function fn_forbid_last_admin_delete() line 6 at RAISE

@@ -1,0 +1,9 @@
+# Пример задания cron для Linux-сервера (ежедневный полный бэкап в 02:00)
+# /etc/cron.d/f1_backup
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+PG_BIN=/usr/lib/postgresql/16/bin
+BACKUP_DIR=/var/backups/f1_db
+02 00 * * * postgres PGPASSWORD="$F1_BACKUP_PASSWORD" PGSSLMODE=require $PG_BIN/pg_dump -h localhost -U f1_backup -d f1_db -Fc -Z 6 -f $BACKUP_DIR/f1_db_$(date +\%Y\%m\%d_\%H\%M\%S).dump && PGPASSWORD="$F1_BACKUP_PASSWORD" PGSSLMODE=require $PG_BIN/psql -h localhost -U f1_backup -d f1_db -c "CALL sp_log_backup('FULL','cron',0,0,'SUCCESS','cron backup');"
+# Ротация: хранить 14 дней
+30 02 * * * postgres find $BACKUP_DIR -name 'f1_db_*.dump' -mtime +14 -delete

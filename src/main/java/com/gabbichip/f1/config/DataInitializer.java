@@ -44,7 +44,7 @@ public class DataInitializer implements CommandLineRunner {
             return;
         }
         jdbcTemplate.update(
-                "INSERT INTO users (username, password_hash, role, enabled) VALUES (?, ?, ?, 1)",
+                "INSERT INTO users (username, password_hash, role, enabled) VALUES (?, ?, ?, TRUE)",
                 username, passwordEncoder.encode(rawPassword), role);
         log.info("Создан пользователь '{}' с ролью {}", username, role);
     }

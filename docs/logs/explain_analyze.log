@@ -1,0 +1,93 @@
+=== План 1. Последние проверки приложения по индексу idx_health_app_time ===
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.28..7.59 rows=20 width=15) (actual time=0.016..0.021 rows=20 loops=1)
+   Buffers: shared hit=4
+   ->  Index Scan Backward using idx_health_app_time on health_checks hc  (cost=0.28..41.58 rows=113 width=15) (actual time=0.014..0.018 rows=20 loops=1)
+         Index Cond: ((app_id = 1) AND (check_time >= '2026-12-18 00:00:00'::timestamp without time zone))
+         Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=157
+ Planning Time: 2.508 ms
+ Execution Time: 0.051 ms
+
+=== План 2. Сбои приложения с использованием частичного индекса idx_health_failures ===
+SET
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=19.27..19.31 rows=13 width=19) (actual time=0.049..0.050 rows=10 loops=1)
+   Sort Key: check_time DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=7
+   ->  Bitmap Heap Scan on health_checks hc  (cost=8.27..19.03 rows=13 width=19) (actual time=0.019..0.025 rows=10 loops=1)
+         Recheck Cond: ((app_id = 1) AND (check_time >= '2026-12-15 00:00:00'::timestamp without time zone) AND ((status)::text <> 'UP'::text))
+         Heap Blocks: exact=3
+         Buffers: shared hit=4
+         ->  Bitmap Index Scan on idx_health_failures  (cost=0.00..8.27 rows=13 width=0) (actual time=0.009..0.010 rows=10 loops=1)
+               Index Cond: ((app_id = 1) AND (check_time >= '2026-12-15 00:00:00'::timestamp without time zone))
+               Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=8
+ Planning Time: 0.086 ms
+ Execution Time: 0.067 ms
+
+=== План 3. Незакрытые периоды недоступности (частичный индекс idx_downtime_open) ===
+                                                                  QUERY PLAN                                                                   
+-----------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=4.26..18.96 rows=1 width=541) (actual time=0.002..0.002 rows=0 loops=1)
+   Buffers: shared hit=1
+   ->  Index Scan using idx_downtime_open on downtime_periods dp  (cost=0.12..8.14 rows=1 width=532) (actual time=0.001..0.001 rows=0 loops=1)
+         Buffers: shared hit=1
+   ->  Bitmap Heap Scan on apps a  (cost=4.14..8.15 rows=1 width=17) (never executed)
+         Recheck Cond: (id = dp.app_id)
+         ->  Bitmap Index Scan on apps_pkey  (cost=0.00..4.14 rows=1 width=0) (never executed)
+               Index Cond: (id = dp.app_id)
+ Planning:
+   Buffers: shared hit=192
+ Planning Time: 3.241 ms
+ Execution Time: 0.019 ms
+
+=== План 4. Агрегат за 24 часа по представлению v_app_availability ===
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using apps_pkey on apps a  (cost=0.13..93.76 rows=2 width=65) (actual time=1.795..1.981 rows=2 loops=1)
+   Buffers: shared hit=228
+   SubPlan 1
+     ->  Aggregate  (cost=22.70..22.71 rows=1 width=8) (actual time=0.052..0.052 rows=1 loops=2)
+           Buffers: shared hit=10
+           ->  Bitmap Heap Scan on health_checks hc  (cost=9.67..22.37 rows=135 width=0) (actual time=0.036..0.043 rows=94 loops=2)
+                 Recheck Cond: ((app_id = a.id) AND (check_time >= (LOCALTIMESTAMP - '24:00:00'::interval)))
+                 Heap Blocks: exact=6
+                 Buffers: shared hit=10
+                 ->  Bitmap Index Scan on idx_health_app_time  (cost=0.00..9.63 rows=135 width=0) (actual time=0.009..0.009 rows=94 loops=2)
+                       Index Cond: ((app_id = a.id) AND (check_time >= (LOCALTIMESTAMP - '24:00:00'::interval)))
+                       Buffers: shared hit=4
+   SubPlan 2
+     ->  Aggregate  (cost=11.32..11.33 rows=1 width=8) (actual time=0.007..0.007 rows=1 loops=2)
+           Buffers: shared hit=4
+           ->  Bitmap Heap Scan on health_checks hc_1  (cost=4.17..11.31 rows=3 width=0) (actual time=0.003..0.003 rows=2 loops=2)
+                 Recheck Cond: ((app_id = a.id) AND (check_time >= (LOCALTIMESTAMP - '24:00:00'::interval)) AND ((status)::text <> 'UP'::text))
+                 Heap Blocks: exact=2
+                 Buffers: shared hit=4
+                 ->  Bitmap Index Scan on idx_health_failures  (cost=0.00..4.17 rows=3 width=0) (actual time=0.001..0.002 rows=2 loops=2)
+                       Index Cond: ((app_id = a.id) AND (check_time >= (LOCALTIMESTAMP - '24:00:00'::interval)))
+                       Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=19
+ Planning Time: 0.204 ms
+ Execution Time: 2.026 ms
+
+=== План 5. Журнал аудита по индексу idx_audit_table_time ===
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.14..8.16 rows=1 width=62) (actual time=0.014..0.014 rows=0 loops=1)
+   Buffers: shared hit=3
+   ->  Index Scan using idx_audit_table_time on audit_log  (cost=0.14..8.16 rows=1 width=62) (actual time=0.013..0.013 rows=0 loops=1)
+         Index Cond: ((table_name)::text = 'apps'::text)
+         Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=75
+ Planning Time: 1.584 ms
+ Execution Time: 0.021 ms
+
+RESET

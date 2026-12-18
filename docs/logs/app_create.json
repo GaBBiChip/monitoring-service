@@ -1,0 +1,1 @@
+{"name":"Demo Down Service","url":"http://127.0.0.1:65500/actuator/health","checkIntervalSec":60}

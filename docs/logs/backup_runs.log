@@ -1,0 +1,3 @@
+﻿2026-12-18 20:06:43 | FULL | SUCCESS | 51786 bytes | 224 ms | C:\pon\backups\f1_db_20261218_200642.dump | pg_dump custom format, file=f1_db_20261218_200642.dump, duration_ms=211
+2026-12-18 20:06:45 | FULL | SUCCESS | 51916 bytes | 210 ms | C:\pon\backups\f1_db_20261218_200645.dump | pg_dump custom format, file=f1_db_20261218_200645.dump, duration_ms=197
+2026-12-18 20:06:59 | FULL | SUCCESS | 52056 bytes | 215 ms | C:\pon\backups\f1_db_20261218_200659.dump | pg_dump custom format, file=f1_db_20261218_200659.dump, duration_ms=201

@@ -49,7 +49,7 @@ public class AppService {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(
-                    "INSERT INTO apps (name, url, check_interval_sec, is_active) VALUES (?, ?, ?, 1)",
+                    "INSERT INTO apps (name, url, check_interval_sec, is_active) VALUES (?, ?, ?, TRUE)",
                     new String[]{"id"});
             ps.setString(1, name);
             ps.setString(2, url);
@@ -66,7 +66,7 @@ public class AppService {
 
     public boolean toggleApp(int id) {
         return jdbcTemplate.update(
-                "UPDATE apps SET is_active = CASE WHEN is_active = 1 THEN 0 ELSE 1 END WHERE id = ?",
+                "UPDATE apps SET is_active = NOT is_active WHERE id = ?",
                 id) > 0;
     }
 
@@ -81,7 +81,7 @@ public class AppService {
 
     public List<App> getActiveApps() {
         return jdbcTemplate.query(
-                "SELECT id, name, url, check_interval_sec, is_active FROM apps WHERE is_active = 1 ORDER BY id",
+                "SELECT id, name, url, check_interval_sec, is_active FROM apps WHERE is_active = TRUE ORDER BY id",
                 (rs, rowNum) -> new App(
                         rs.getInt("id"),
                         rs.getString("name"),

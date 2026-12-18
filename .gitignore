@@ -17,5 +17,17 @@ Thumbs.db
 # Logs
 *.log
 
+# Python
+__pycache__/
+*.pyc
+
+# Отчёт и материалы практики (не входят в репозиторий сервиса)
+report_pp/
+п.п/
+scripts/report/
+report_assets/pages/
+Отчет_ПП_*.docx
+Отчет_ПП_*.pdf
+
 # Local environment
 .env

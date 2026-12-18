@@ -1,0 +1,38 @@
+=== 3.3. Вставка дочерней записи без существующего родителя ===
+DO
+=== 3.3. ON DELETE CASCADE: удаление приложения удаляет его проверки ===
+BEGIN
+ checks_before 
+---------------
+           367
+
+DELETE 1
+ checks_after_delete 
+---------------------
+                   0
+
+ROLLBACK
+=== 3.3. ON UPDATE CASCADE: изменение id приложения распространяется на дочерние строки ===
+BEGIN
+UPDATE 1
+ checks_with_new_app_id 
+------------------------
+                    367
+
+ROLLBACK
+=== 3.3. ON DELETE RESTRICT: запрет удаления роли, на которую ссылаются пользователи ===
+DO
+=== 5.1. CHECK-ограничения ===
+DO
+DO
+DO
+=== 7.2. Проверка триггера длительности периода недоступности ===
+DO
+
+--- stderr ---
+psql:C:/pon/db/scripts/06_integrity_checks.sql:14: NOTICE:  Ожидаемая ошибка FK (SQLSTATE=23503): insert or update on table "health_checks" violates foreign key constraint "fk_health_app"
+psql:C:/pon/db/scripts/06_integrity_checks.sql:36: NOTICE:  Ожидаемая ошибка FK RESTRICT (SQLSTATE=23503): update or delete on table "roles" violates foreign key constraint "fk_users_role" on table "users"
+psql:C:/pon/db/scripts/06_integrity_checks.sql:46: NOTICE:  Ожидаемая ошибка CHECK status (SQLSTATE=23514): new row for relation "health_checks" violates check constraint "chk_health_status"
+psql:C:/pon/db/scripts/06_integrity_checks.sql:55: NOTICE:  Ожидаемая ошибка CHECK interval (SQLSTATE=23514): new row for relation "apps" violates check constraint "chk_apps_interval"
+psql:C:/pon/db/scripts/06_integrity_checks.sql:64: NOTICE:  Ожидаемая ошибка CHECK password_hash (SQLSTATE=23514): new row for relation "users" violates check constraint "chk_users_password_hash"
+psql:C:/pon/db/scripts/06_integrity_checks.sql:74: NOTICE:  Ожидаемая ошибка триггера (SQLSTATE=22007): end_time (2026-12-18 09:50:00) должен быть позже start_time (2026-12-18 10:00:00)

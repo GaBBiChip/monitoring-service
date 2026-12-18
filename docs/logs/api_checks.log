@@ -1,0 +1,49 @@
+=== Дымовой тест REST API сервиса мониторинга ===
+Base URL: http://localhost:8080
+Health: UP, database: PostgreSQL, ssl: UP
+Uptime: {'total_checks': 736, 'window_seconds': 345600, 'uptime_percent': 95.31, 'checks_uptime_percent': 97.55, 'from': '2026-12-15T00:00', 'to': '2026-12-19T00:00', 'down_count': 13, 'up_count': 718, 'error_count': 5, 'downtime_seconds': 16200}
+
+[PASS] GET /actuator/health
+       Health endpoint без авторизации: expected=200, actual=200
+       response: {"status":"UP","components":{"db":{"status":"UP","details":{"database":"PostgreSQL","validationQuery":"isValid()"}},"diskSpace":{"status":"UP","details":{"total":999001419776,"free":281363079168,"threshold":10485760,"path":"C:\\pon\\.","exists":true}},"ping":{
+[PASS] GET /api/stats/uptime?from=2026-12-15T00:00:00&to=2026-12-19T00:00:00
+       Статистика без авторизации — 401: expected=401, actual=401
+       response: {"timestamp":"2026-12-18T13:05:27.969+00:00","status":401,"error":"Unauthorized","path":"/api/stats/uptime"}
+[PASS] GET /api/stats/uptime?from=2026-12-15T00:00:00&to=2026-12-19T00:00:00
+       Статистика с ролью API — 200: expected=200, actual=200
+       response: {"total_checks":736,"window_seconds":345600,"uptime_percent":95.31,"checks_uptime_percent":97.55,"from":"2026-12-15T00:00","to":"2026-12-19T00:00","down_count":13,"up_count":718,"error_count":5,"downtime_seconds":16200}
+[PASS] GET /api/stats/downtimes?from=2026-12-15T00:00:00&to=2026-12-19T00:00:00
+       Список недоступностей — 200: expected=200, actual=200
+       response: [{"start_time":"2026-12-18T12:00","end_time":"2026-12-18T12:30","reason":"ERROR: request timed out","duration_sec":1800,"app_name":"OpenF1 Drivers","ongoing":false},{"start_time":"2026-12-18T03:00","end_time":"2026-12-18T03:45","reason":"DOWN: HTTP 503 для URL
+[PASS] POST /api/admin/apps
+       Пользователь API не может создавать приложения — 403: expected=403, actual=403
+       response: {"timestamp":"2026-12-18T13:05:28.295+00:00","status":403,"error":"Forbidden","path":"/api/admin/apps"}
+[PASS] GET /api/stats/uptime?from=2026-12-15T00:00:00&to=2026-12-19T00:00:00
+       Неверный пароль — 401: expected=401, actual=401
+       response: {"timestamp":"2026-12-18T13:05:28.380+00:00","status":401,"error":"Unauthorized","path":"/api/stats/uptime"}
+[PASS] GET /api/stats/uptime?from=2026-12-15T00:00:00&to=2026-12-19T00:00:00
+       SQL-инъекция в логине — 401: expected=401, actual=401
+       response: {"timestamp":"2026-12-18T13:05:28.440+00:00","status":401,"error":"Unauthorized","path":"/api/stats/uptime"}
+[PASS] GET /api/stats/uptime?from=2026-12-15T00:00:00&to=2026-12-19T00:00:00&appId=1%20OR%201=1
+       SQL-инъекция в параметре appId — 400: expected=400, actual=400
+       response: {"status":"error","message":"Method parameter 'appId': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'; For input string: \"1OR1=1\""}
+[PASS] GET /api/stats/uptime?from=2026-12-19T00:00:00&to=2026-12-15T00:00:00
+       Некорректный интервал дат — 400: expected=400, actual=400
+       response: {"status":"error","message":"Параметры from и to обязательны, from должен быть раньше to"}
+[PASS] POST /api/admin/apps
+       Администратор создаёт приложение — 201: expected=201, actual=201
+       response: {"status":"success","app":{"id":8,"name":"API Smoke Test","url":"https://example.com/actuator/health","checkIntervalSec":120,"active":true}}
+[PASS] GET /api/admin/apps
+       Список приложений (ADMIN) — 200: expected=200, actual=200
+       response: [{"id":1,"name":"OpenF1 API","url":"https://api.openf1.org/v1/sessions?session_type=Race&session_key=latest","checkIntervalSec":300,"active":true},{"id":2,"name":"OpenF1 Drivers","url":"https://api.openf1.org/v1/sessions?session_key=latest","checkIntervalSec":
+[PASS] POST /api/admin/apps/8/toggle
+       Переключение активности приложения — 200: expected=200, actual=200
+       response: {"status":"success","app":{"id":8,"name":"API Smoke Test","url":"https://example.com/actuator/health","checkIntervalSec":120,"active":false}}
+[PASS] DELETE /api/admin/apps/8
+       Удаление тестового приложения — 200: expected=200, actual=200
+       response: {"status":"success","message":"Приложение удалено"}
+[PASS] DELETE /api/admin/apps/8
+       Повторное удаление — 404: expected=404, actual=404
+       response: {"status":"error","message":"Приложение не найдено"}
+
+ИТОГО: PASS=14, FAIL=0, всего=14

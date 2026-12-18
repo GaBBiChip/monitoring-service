@@ -1,0 +1,68 @@
+=== 4.1. INSERT с возвратом сгенерированного ключа ===
+BEGIN
+ id |      name      | points 
+----+----------------+--------
+  1 | Kimi Antonelli |     78
+
+INSERT 0 1
+=== UPDATE с подзапросом: начисление очков по результатам этапа ===
+UPDATE 0
+=== MERGE (PostgreSQL 15+): обновление или вставка записи ===
+MERGE 2
+      name      | points | number |      team       
+----------------+--------+--------+-----------------
+ Max Verstappen |    425 | 1      | Red Bull Racing
+ Oscar Piastri  |    310 | 81     | McLaren
+ Kimi Antonelli |     78 | 12     | Mercedes
+
+=== UPDATE ... FROM: синхронизация last_status по последней проверке ===
+ id |      name      | last_status |   last_checked_at   
+----+----------------+-------------+---------------------
+  1 | OpenF1 API     | UP          | 2026-12-18 19:30:00
+  2 | OpenF1 Drivers | UP          | 2026-12-18 19:30:00
+
+UPDATE 2
+=== DELETE с подзапросом и JOIN: удаление устаревших проверок (демо) ===
+DELETE 4
+ROLLBACK
+=== 4.2. Транзакция с откатом (ROLLBACK) ===
+ apps_before 
+-------------
+           2
+
+BEGIN
+INSERT 0 1
+ apps_inside_transaction 
+-------------------------
+                       3
+
+ROLLBACK
+ apps_after_rollback 
+---------------------
+                   2
+
+=== 4.2. Точка сохранения SAVEPOINT ===
+BEGIN
+INSERT 0 1
+SAVEPOINT
+ROLLBACK
+ savepoint_app_rows 
+--------------------
+                  1
+
+ROLLBACK
+=== 4.2. Уровни изоляции и блокировка строки ===
+ default_transaction_isolation 
+-------------------------------
+ read committed
+
+BEGIN
+ id |    name    | last_status 
+----+------------+-------------
+  1 | OpenF1 API | UP
+
+COMMIT
+
+--- stderr ---
+psql:C:/pon/db/scripts/04_dml_transactions.sql:74: ERROR:  new row for relation "health_checks" violates check constraint "chk_health_status"
+ПОДРОБНОСТИ:  Failing row contains (737, 5, 2026-12-18 20:04:49.532616, INVALID, null, null, HealthCheck, null).

@@ -1,0 +1,60 @@
+[PASS] role=f1_app     ssl=require expected=OK actual=OK :: SELECT apps (чтение приложений)
+         2
+[PASS] role=f1_app     ssl=require expected=OK actual=OK :: INSERT/UPDATE/DELETE apps
+         BEGIN | INSERT 0 1 | UPDATE 1 | DELETE 1 | ROLLBACK
+[PASS] role=f1_app     ssl=require expected=OK actual=OK :: INSERT health_checks
+         BEGIN | INSERT 0 1 | ROLLBACK
+[PASS] role=f1_app     ssl=require expected=DENY actual=DENY :: DELETE health_checks (запрещено)
+         ERROR:  permission denied for table health_checks
+[PASS] role=f1_app     ssl=require expected=DENY actual=DENY :: SELECT audit_log (запрещено)
+         ERROR:  permission denied for table audit_log
+[PASS] role=f1_app     ssl=require expected=OK actual=OK :: SELECT username,password_hash,role,enabled (разрешено)
+         admin|$2a$10$hnVtehX1yMv7tKzWuGZNxec6nE8YDT9lqr4I6xj3h8IMqfoqUE2k6|ADMIN|t | api|$2a$10$M//WYdWRTpf2kfgdeL5eCuTlkc/mjrK
+[PASS] role=f1_app     ssl=require expected=DENY actual=DENY :: SELECT created_at FROM users (запрещено)
+         ERROR:  permission denied for table users
+[PASS] role=f1_app     ssl=require expected=DENY actual=DENY :: UPDATE users (запрещено)
+         ERROR:  permission denied for table users
+[PASS] role=f1_app     ssl=require expected=DENY actual=DENY :: INSERT backup_log (запрещено)
+         ERROR:  permission denied for table backup_log
+[PASS] role=f1_app     ssl=require expected=DENY actual=DENY :: CALL sp_log_backup (запрещено)
+         ERROR:  permission denied for procedure sp_log_backup
+[PASS] role=f1_app     ssl=require expected=OK actual=OK :: EXECUTE calc_uptime (разрешено)
+         97.40
+[PASS] role=f1_analyst ssl=require expected=OK actual=OK :: SELECT v_app_availability (разрешено)
+         OpenF1 API|96.88 | OpenF1 Drivers|97.92
+[PASS] role=f1_analyst ssl=require expected=OK actual=OK :: SELECT v_daily_uptime_7d (разрешено)
+         14
+[PASS] role=f1_analyst ssl=require expected=DENY actual=DENY :: SELECT apps (напрямую запрещено)
+         ERROR:  permission denied for table apps
+[PASS] role=f1_analyst ssl=require expected=DENY actual=DENY :: INSERT apps (запрещено)
+         ERROR:  permission denied for table apps
+[PASS] role=f1_analyst ssl=require expected=DENY actual=DENY :: SELECT audit_log (запрещено)
+         ERROR:  permission denied for table audit_log
+[PASS] role=f1_analyst ssl=require expected=DENY actual=DENY :: SELECT v_audit_recent (не назначено)
+         ERROR:  permission denied for view v_audit_recent
+[PASS] role=f1_auditor ssl=require expected=OK actual=OK :: SELECT v_audit_recent (разрешено)
+         3
+[PASS] role=f1_auditor ssl=require expected=OK actual=OK :: SELECT v_backup_summary (разрешено)
+         4
+[PASS] role=f1_auditor ssl=require expected=DENY actual=DENY :: SELECT audit_log напрямую (запрещено)
+         ERROR:  permission denied for table audit_log
+[PASS] role=f1_auditor ssl=require expected=DENY actual=DENY :: SELECT apps (запрещено)
+         ERROR:  permission denied for table apps
+[PASS] role=f1_auditor ssl=require expected=DENY actual=DENY :: INSERT audit_log (запрещено)
+         ERROR:  permission denied for table audit_log
+[PASS] role=f1_backup  ssl=require expected=OK actual=OK :: SELECT всех таблиц (разрешено)
+         2 | 3
+[PASS] role=f1_backup  ssl=require expected=DENY actual=DENY :: INSERT backup_log напрямую (запрещено)
+         ERROR:  permission denied for table backup_log
+[PASS] role=f1_backup  ssl=require expected=OK actual=OK :: CALL sp_log_backup (разрешено)
+         CALL
+[PASS] role=f1_backup  ssl=require expected=DENY actual=DENY :: DELETE apps (запрещено)
+         ERROR:  permission denied for table apps
+[PASS] role=f1_app     ssl=disable expected=DENY actual=DENY :: Подключение без SSL (должно быть отклонено)
+         psql: ошибка: подключиться к серверу "localhost" (::1), порту 5432 не удалось: FATAL:  pg_hba.conf rejects connection for host "::1", user "f1_app", database "f
+[PASS] role=f1_app     ssl=require expected=OK actual=OK :: Проверка SSL-соединения
+         t|TLSv1.3
+[PASS] role=f1_app     ssl=require expected=DENY actual=DENY :: Неверный пароль (должно быть отказано)
+         psql: ошибка: подключиться к серверу "localhost" (::1), порту 5432 не удалось: FATAL:  password authentication failed for user "f1_app"
+
+ИТОГО: PASS=29, FAIL=0, всего=29

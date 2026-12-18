@@ -1,0 +1,30 @@
+﻿
+Folder: \
+HostName:                             DESKTOP-IDJNE39
+TaskName:                             \F1_DB_Backup
+Next Run Time:                        19.12.2026 2:00:00
+Status:                               Ready
+Logon Mode:                           Interactive only
+Last Run Time:                        18.12.2026 20:06:58
+Last Result:                          0
+Author:                               DESKTOP-IDJNE39\ruslan
+Task To Run:                          C:\pon\scripts\backup\run_backup.cmd 
+Start In:                             N/A
+Comment:                              N/A
+Scheduled Task State:                 Enabled
+Idle Time:                            Disabled
+Power Management:                     Stop On Battery Mode, No Start On Batteries
+Run As User:                          ruslan
+Delete Task If Not Rescheduled:       Disabled
+Stop Task If Runs X Hours and X Mins: 72:00:00
+Schedule:                             Scheduling data is not available in this format.
+Schedule Type:                        Daily 
+Start Time:                           2:00:00
+Start Date:                           18.12.2026
+End Date:                             N/A
+Days:                                 Every 1 day(s)
+Months:                               N/A
+Repeat: Every:                        Disabled
+Repeat: Until: Time:                  Disabled
+Repeat: Until: Duration:              Disabled
+Repeat: Stop If Still Running:        Disabled

@@ -1,0 +1,28 @@
+﻿=== Тестовое восстановление БД ===
+Дата запуска: 2026-12-18 20:06:46
+Дамп: C:\pon\backups\f1_db_20261218_200645.dump (51916 байт)
+Целевая БД: f1_db_restore
+
+[OK] Целевая БД f1_db_restore создана заново
+[OK] pg_restore выполнен без ошибок (duration_ms=193)
+
+Таблица            | f1_db | f1_db_restore | Результат
+-------------------+-------+---------------+----------
+apps               |     2 |             2 | OK
+health_checks      |   736 |           736 | OK
+downtime_periods   |     6 |             6 | OK
+users              |     2 |             2 | OK
+roles              |     3 |             3 | OK
+standings          |     0 |             0 | OK
+audit_log          |     3 |             3 | OK
+backup_log         |     2 |             1 | OK (текущий бэкап)
+
+Проверка объектов в восстановленной БД:
+  calc_uptime=97.40
+  views=7
+  triggers=5
+  audit_rows=3
+
+[OK] Сверка данных и объектов пройдена
+
+Итог: SUCCESS (duration_ms=1761)

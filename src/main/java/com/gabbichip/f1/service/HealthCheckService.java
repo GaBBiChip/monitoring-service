@@ -80,19 +80,22 @@ public class HealthCheckService {
 
             String status = extractStatus(response);
             if ("DOWN".equals(status)) {
-                saveHealthCheck(appId, status, responseTime, "Сервис вернул status=DOWN");
+                saveHealthCheck(appId, status, responseTime, "Сервис вернул status=DOWN", "STATUS_DOWN");
                 log.warn("{} → DOWN ({} ms)", appName, responseTime);
             } else if ("ERROR".equals(status)) {
-                saveHealthCheck(appId, status, responseTime, "Неизвестное значение status в ответе");
+                saveHealthCheck(appId, status, responseTime, "Неизвестное значение status в ответе", "INVALID_STATUS");
                 log.warn("{} → ERROR: неизвестное значение status", appName);
             } else {
-                saveHealthCheck(appId, status, responseTime, null);
+                saveHealthCheck(appId, status, responseTime, null, null);
                 log.info("{} → UP ({} ms)", appName, responseTime);
             }
         } catch (Exception e) {
             String status = classifyError(e);
-            saveHealthCheck(appId, status, null, e.getMessage());
-            log.warn("{} → {}: {}", appName, status, e.getMessage());
+            String message = (e.getMessage() == null || e.getMessage().isBlank())
+                    ? e.getClass().getSimpleName()
+                    : e.getMessage();
+            saveHealthCheck(appId, status, null, message, classifyErrorReason(e));
+            log.warn("{} → {}: {}", appName, status, message);
         } finally {
             // Пересчитываем периоды недоступности после каждой проверки.
             downtimeAggregator.aggregateForApp(appId);
@@ -109,6 +112,22 @@ public class HealthCheckService {
             return (code == 429 || code >= 500) ? "DOWN" : "ERROR";
         }
         return "ERROR";
+    }
+
+    /**
+     * Краткий машиночитаемый код причины сбоя для поля error_reason.
+     */
+    private String classifyErrorReason(Exception e) {
+        if (e instanceof HttpStatusException httpError) {
+            return "HTTP_" + httpError.statusCode;
+        }
+        if (e instanceof java.net.http.HttpTimeoutException) {
+            return "TIMEOUT";
+        }
+        if (e instanceof java.io.IOException) {
+            return "NETWORK";
+        }
+        return "UNEXPECTED";
     }
 
     /**
@@ -140,11 +159,13 @@ public class HealthCheckService {
         return "UP";
     }
 
-    private void saveHealthCheck(int appId, String status, Integer responseTimeMs, String errorMessage) {
+    private void saveHealthCheck(int appId, String status, Integer responseTimeMs,
+                                 String errorMessage, String errorReason) {
         jdbcTemplate.update(
-                "INSERT INTO health_checks (app_id, check_time, status, response_time_ms, error_message, source) " +
-                        "VALUES (?, ?, ?, ?, ?, 'HealthCheck')",
-                appId, LocalDateTime.now(), status, responseTimeMs, errorMessage);
+                "INSERT INTO health_checks (app_id, check_time, status, response_time_ms, " +
+                        "error_message, error_reason, source) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, 'HealthCheck')",
+                appId, LocalDateTime.now(), status, responseTimeMs, errorMessage, errorReason);
     }
 
     private String fetchWithRetry(String url) throws Exception {

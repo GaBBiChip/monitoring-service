@@ -21,6 +21,10 @@ Thumbs.db
 __pycache__/
 *.pyc
 
+# Рабочие выгрузки требований и шаблонов
+docs/logs/extract_*.txt
+docs/logs/templates_*.txt
+
 # Отчёт и материалы практики (не входят в репозиторий сервиса)
 report_pp/
 п.п/
